@@ -1,23 +1,83 @@
 const DashboardSection = ({
-  contrato,
-  dbData
+  contrato
 }) => {
 
-  const ordenes = dbData.ordenes || [];
+  // =========================
+  // STATES
+  // =========================
+
+  const [ordenes, setOrdenes] =
+    useState([]);
+
+
+  // =========================
+  // LOAD FIRESTORE
+  // =========================
+
+  useEffect(() => {
+
+    const loadOrdenes = async () => {
+
+      try {
+
+        const snapshot =
+          await db
+            .collection("ordenes")
+            .get();
+
+        const data =
+          snapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data()
+          }));
+
+
+        console.log(
+          "ORDENES FIRESTORE:",
+          data
+        );
+
+
+        setOrdenes(data);
+
+      } catch (err) {
+
+        console.error(err);
+
+      }
+
+    };
+
+    loadOrdenes();
+
+  }, []);
+
+
+  // =========================
+  // CONTRATO ACTUAL
+  // =========================
 
   const contratoNombre =
     contrato?.entidad
+      ?.toString()
       ?.toLowerCase()
       ?.trim() || "";
 
+
+  // =========================
+  // FILTRAR ÓRDENES
+  // =========================
 
   const ordenesContrato =
     ordenes.filter((o) => {
 
       const contratoKey =
         Object.keys(o).find((k) =>
-          k.toLowerCase().includes("contrato")
+          k
+            .toLowerCase()
+            .includes("contrato")
         );
+
 
       const value = contratoKey
         ? (o[contratoKey] || "")
@@ -26,10 +86,17 @@ const DashboardSection = ({
             .trim()
         : "";
 
-      return value === contratoNombre;
+
+      return value.includes(
+        contratoNombre
+      );
 
     });
 
+
+  // =========================
+  // KPIs
+  // =========================
 
   const totalOrdenes =
     ordenesContrato.length;
@@ -40,7 +107,9 @@ const DashboardSection = ({
 
       const key =
         Object.keys(o).find((k) =>
-          k.toLowerCase().includes("valor aprobado")
+          k
+            .toLowerCase()
+            .includes("valor aprobado")
         );
 
       return sum + parseNum(o[key]);
@@ -53,13 +122,19 @@ const DashboardSection = ({
 
       const key =
         Object.keys(o).find((k) =>
-          k.toLowerCase().includes("valor facturado")
+          k
+            .toLowerCase()
+            .includes("valor facturado")
         );
 
       return sum + parseNum(o[key]);
 
     }, 0);
 
+
+  // =========================
+  // RENDER
+  // =========================
 
   return (
 
@@ -89,7 +164,9 @@ const DashboardSection = ({
           </p>
 
           <h2 className="text-2xl font-bold text-[#1a8241]">
+
             ${formatNum(totalAprobado)}
+
           </h2>
 
         </div>
@@ -102,10 +179,112 @@ const DashboardSection = ({
           </p>
 
           <h2 className="text-2xl font-bold text-[#1a8241]">
+
             ${formatNum(totalFacturado)}
+
           </h2>
 
         </div>
+
+      </div>
+
+
+      {/* TABLA */}
+
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-auto">
+
+        <table className="w-full text-sm">
+
+          <thead className="bg-gray-50">
+
+            <tr>
+
+              <th className="text-left px-4 py-3">
+                Proveedor
+              </th>
+
+              <th className="text-left px-4 py-3">
+                Valor Aprobado
+              </th>
+
+              <th className="text-left px-4 py-3">
+                Valor Facturado
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            {ordenesContrato.map((o, idx) => {
+
+              const proveedorKey =
+                Object.keys(o).find((k) =>
+                  k
+                    .toLowerCase()
+                    .includes("proveedor")
+                );
+
+              const aprobadoKey =
+                Object.keys(o).find((k) =>
+                  k
+                    .toLowerCase()
+                    .includes("valor aprobado")
+                );
+
+              const facturadoKey =
+                Object.keys(o).find((k) =>
+                  k
+                    .toLowerCase()
+                    .includes("valor facturado")
+                );
+
+              return (
+
+                <tr
+                  key={idx}
+                  className="border-t border-gray-100"
+                >
+
+                  <td className="px-4 py-3">
+
+                    {o[proveedorKey] || "-"}
+
+                  </td>
+
+                  <td className="px-4 py-3">
+
+                    $
+                    {formatNum(
+                      parseNum(
+                        o[aprobadoKey]
+                      )
+                    )}
+
+                  </td>
+
+                  <td className="px-4 py-3">
+
+                    $
+                    {formatNum(
+                      parseNum(
+                        o[facturadoKey]
+                      )
+                    )}
+
+                  </td>
+
+                </tr>
+
+              );
+
+            })}
+
+          </tbody>
+
+        </table>
 
       </div>
 

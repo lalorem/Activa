@@ -34,7 +34,7 @@ const OrdersTable = ({
           : "";
 
       const matchesContrato =
-        contratoValue === contratoNombre;
+  contratoValue.includes(contratoNombre);
 
       const matchesSearch =
         JSON.stringify(row)
