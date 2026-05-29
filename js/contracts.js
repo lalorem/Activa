@@ -108,183 +108,180 @@ const misContratos = contratos;
     ]);
 
 
-    // =========================
-    // APROBADO
-    // =========================
+// =========================
+// APROBADO
+// =========================
 
-    const aprobadoData = useMemo(() => {
+const aprobadoData = useMemo(() => {
 
-        return misContratos
-            .map((c) => {
+    return misContratos
+        .map((c) => {
 
-                const orders =
-                    misOrdenes.filter((o) => {
+            const entidad =
+                (c.entidad || "")
+                    .toString()
+                    .trim();
 
-                        const contratoKey =
+            const orders =
+                misOrdenes.filter((o) => {
+
+                    const contratoKey =
+                        Object.keys(o).find((k) =>
+                            k
+                                .toLowerCase()
+                                .includes("contrato")
+                        );
+
+                    const cName = contratoKey
+                        ? (
+                            o[contratoKey] || ""
+                        )
+                            .toString()
+                            .toLowerCase()
+                            .trim()
+                        : "";
+
+                    return (
+                        cName ===
+                        entidad
+                            .toLowerCase()
+                    );
+
+                });
+
+            const total =
+                orders.reduce(
+                    (sum, o) => {
+
+                        const aprobadoKey =
                             Object.keys(o).find((k) =>
                                 k
                                     .toLowerCase()
-                                    .includes("contrato")
+                                    .includes(
+                                        "valor aprobado"
+                                    )
                             );
-
-
-                        const cName = contratoKey
-                            ? (
-                                o[contratoKey] || ""
-                            )
-                                .toString()
-                                .toLowerCase()
-                                .trim()
-                            : "";
-
 
                         return (
-                            cName ===
-                            c.entidad
-                                .toString()
-                                .toLowerCase()
-                                .trim()
+                            sum +
+                            parseNum(
+                                o[aprobadoKey]
+                            )
                         );
 
-                    });
+                    },
+                    0
+                );
+
+            return {
+
+                label:
+                    entidad.length > 20
+                        ? entidad.substring(
+                            0,
+                            20
+                        ) + "..."
+                        : entidad,
+
+                value: total
+
+            };
+
+        })
+        .filter((d) => d.value > 0);
+
+}, [
+    misContratos,
+    misOrdenes
+]);
 
 
-                const total =
-                    orders.reduce(
-                        (sum, o) => {
+// =========================
+// FACTURADO
+// =========================
 
-                            const aprobadoKey =
-                                Object.keys(o).find((k) =>
-                                    k
-                                        .toLowerCase()
-                                        .includes(
-                                            "valor aprobado"
-                                        )
-                                );
+const facturadoData = useMemo(() => {
 
-                            return (
-                                sum +
-                                parseNum(
-                                    o[aprobadoKey]
-                                )
-                            );
+    return misContratos
+        .map((c) => {
 
-                        },
-                        0
+            const entidad =
+                (c.entidad || "")
+                    .toString()
+                    .trim();
+
+            const orders =
+                misOrdenes.filter((o) => {
+
+                    const contratoKey =
+                        Object.keys(o).find((k) =>
+                            k
+                                .toLowerCase()
+                                .includes("contrato")
+                        );
+
+                    const cName = contratoKey
+                        ? (
+                            o[contratoKey] || ""
+                        )
+                            .toString()
+                            .toLowerCase()
+                            .trim()
+                        : "";
+
+                    return (
+                        cName ===
+                        entidad
+                            .toLowerCase()
                     );
 
+                });
 
-                return {
+            const total =
+                orders.reduce(
+                    (sum, o) => {
 
-                    label:
-                        c.entidad.length > 20
-                            ? c.entidad.substring(
-                                0,
-                                20
-                            ) + "..."
-                            : c.entidad,
-
-                    value: total
-
-                };
-
-            })
-            .filter((d) => d.value > 0);
-
-    }, [
-        misContratos,
-        misOrdenes
-    ]);
-
-
-    // =========================
-    // FACTURADO
-    // =========================
-
-    const facturadoData = useMemo(() => {
-
-        return misContratos
-            .map((c) => {
-
-                const orders =
-                    misOrdenes.filter((o) => {
-
-                        const contratoKey =
+                        const facturadoKey =
                             Object.keys(o).find((k) =>
                                 k
                                     .toLowerCase()
-                                    .includes("contrato")
+                                    .includes(
+                                        "valor facturado"
+                                    )
                             );
-
-
-                        const cName = contratoKey
-                            ? (
-                                o[contratoKey] || ""
-                            )
-                                .toString()
-                                .toLowerCase()
-                                .trim()
-                            : "";
-
 
                         return (
-                            cName ===
-                            c.entidad
-                                .toString()
-                                .toLowerCase()
-                                .trim()
+                            sum +
+                            parseNum(
+                                o[facturadoKey]
+                            )
                         );
 
-                    });
+                    },
+                    0
+                );
 
+            return {
 
-                const total =
-                    orders.reduce(
-                        (sum, o) => {
+                label:
+                    entidad.length > 20
+                        ? entidad.substring(
+                            0,
+                            20
+                        ) + "..."
+                        : entidad,
 
-                            const facturadoKey =
-                                Object.keys(o).find((k) =>
-                                    k
-                                        .toLowerCase()
-                                        .includes(
-                                            "valor facturado"
-                                        )
-                                );
+                value: total
 
-                            return (
-                                sum +
-                                parseNum(
-                                    o[facturadoKey]
-                                )
-                            );
+            };
 
-                        },
-                        0
-                    );
+        })
+        .filter((d) => d.value > 0);
 
-
-                return {
-
-                    label:
-                        c.entidad.length > 20
-                            ? c.entidad.substring(
-                                0,
-                                20
-                            ) + "..."
-                            : c.entidad,
-
-                    value: total
-
-                };
-
-            })
-            .filter((d) => d.value > 0);
-
-    }, [
-        misContratos,
-        misOrdenes
-    ]);
-
+}, [
+    misContratos,
+    misOrdenes
+]);
 
     // =========================
     // PROVEEDORES
